@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Simple, persistent Todo App Dashboard for managing daily tasks, categories, and priorities efficiently.">
+  <title>Todo App Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Top App Navigation / Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <div class="logo-icon">&#10004;</div>
+        <div>
+          <h1>TaskPulse Dashboard</h1>
+          <p class="subtitle">Organize, track, and complete your daily goals</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="current-date" id="current-date-display">Today</span>
+        <button id="open-task-modal-btn" class="btn btn-primary">+ Add New Task</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="dashboard-main">
+
+    <!-- Stats Overview Section -->
+    <section class="stats-section">
+      <div class="stat-card">
+        <div class="stat-icon total-icon">&#128221;</div>
+        <div class="stat-info">
+          <span class="stat-label">Total Tasks</span>
+          <span class="stat-value" id="stat-total">0</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon pending-icon">&#9203;</div>
+        <div class="stat-info">
+          <span class="stat-label">Pending</span>
+          <span class="stat-value" id="stat-pending">0</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon completed-icon">&#9989;</div>
+        <div class="stat-info">
+          <span class="stat-label">Completed</span>
+          <span class="stat-value" id="stat-completed">0</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon urgent-icon">&#9888;</div>
+        <div class="stat-info">
+          <span class="stat-label">High Priority</span>
+          <span class="stat-value" id="stat-urgent">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Progress Bar Section -->
+    <section class="progress-section">
+      <div class="progress-header">
+        <span>Completion Progress</span>
+        <span id="progress-percentage">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+      </div>
+    </section>
+
+    <!-- Controls & Filter Toolbar -->
+    <section class="controls-section">
+      <div class="search-box">
+        <span class="search-icon">&#128099;</span>
+        <input type="text" id="search-input" placeholder="Search tasks by title or description...">
+        <button id="clear-search-btn" class="btn-text">&times;</button>
+      </div>
+
+      <div class="filter-controls">
+        <div class="status-tabs">
+          <button class="tab-btn active" data-status="all">All</button>
+          <button class="tab-btn" data-status="pending">Pending</button>
+          <button class="tab-btn" data-status="completed">Completed</button>
+        </div>
+
+        <div class="dropdown-filters">
+          <select id="category-filter" class="filter-select">
+            <option value="all">All Categories</option>
+            <option value="Work">Work</option>
+            <option value="Personal">Personal</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Health">Health</option>
+            <option value="Finance">Finance</option>
+          </select>
+
+          <select id="priority-filter" class="filter-select">
+            <option value="all">All Priorities</option>
+            <option value="High">High Priority</option>
+            <option value="Medium">Medium Priority</option>
+            <option value="Low">Low Priority</option>
+          </select>
+
+          <select id="sort-by" class="filter-select">
+            <option value="dueDate">Sort by: Due Date</option>
+            <option value="priority">Sort by: Priority</option>
+            <option value="createdAt">Sort by: Date Created</option>
+          </select>
+
+          <button id="reset-filters-btn" class="btn btn-secondary">Reset Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tasks Grid Container -->
+    <section class="tasks-section">
+      <div id="tasks-container" class="tasks-grid">
+        <!-- Dynamic task cards will be rendered here -->
+      </div>
+
+      <!-- Empty State View -->
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-icon">&#128221;</div>
+        <h3>No tasks found</h3>
+        <p>Try adjusting your search query or filters, or add a new task to get started.</p>
+        <button id="empty-create-btn" class="btn btn-primary">+ Create New Task</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal for Creating / Editing Task -->
+  <div id="task-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Create New Task</h2>
+        <button id="close-modal-btn" class="close-btn">&times;</button>
+      </div>
+      <form id="task-form">
+        <input type="hidden" id="task-id">
+
+        <div class="form-group">
+          <label for="task-title-input">Task Title *</label>
+          <input type="text" id="task-title-input" required placeholder="e.g. Prepare quarterly presentation">
+        </div>
+
+        <div class="form-group">
+          <label for="task-desc-input">Description</label>
+          <textarea id="task-desc-input" rows="3" placeholder="Add optional details, notes, or subtasks..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="task-category-input">Category</label>
+            <select id="task-category-input">
+              <option value="Work">Work</option>
+              <option value="Personal">Personal</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Health">Health</option>
+              <option value="Finance">Finance</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="task-priority-input">Priority</label>
+            <select id="task-priority-input">
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="task-duedate-input">Due Date</label>
+          <input type="date" id="task-duedate-input">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancel-modal-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="save-task-btn">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
